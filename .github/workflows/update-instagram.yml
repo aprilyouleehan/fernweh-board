@@ -2,8 +2,8 @@ name: Update Instagram insights
 
 on:
   schedule:
-    # KST(UTC+9) 기준 오전 9시 / 오후 3시 / 오후 9시에 실행 (UTC 00:00 / 06:00 / 12:00)
-    - cron: "0 0,6,12 * * *"
+    # KST(UTC+9) 기준 오전 8시 / 오후 1시 / 오후 6시 / 오후 11시에 실행 (UTC 23:00 / 04:00 / 09:00 / 14:00)
+        - cron: "0 23,4,9,14 * * *"
   workflow_dispatch: {}
 
 permissions:
