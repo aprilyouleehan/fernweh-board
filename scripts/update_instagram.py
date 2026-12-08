@@ -25,7 +25,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 API_VERSION = "v23.0"
-BASE_URL = f"https://graph.instagram.com/{API_VERSION}"
+BASE_URL = f"https://graph.facebook.com/{API_VERSION}"
 INDEX_HTML_PATH = "index.html"
 
 KST = timezone(timedelta(hours=9))
