@@ -487,7 +487,7 @@ cursor: pointer; display: flex; align-items: center; justify-content: center; pa
 <div class="wrap">
 <header class="masthead">
 <div class="meta-block">
-마지막 업데이트 <strong>2026.12.28 (월) 오후 3:34</strong>
+마지막 업데이트 <strong>2026.12.28 (월) 오후 5:10</strong>
 </div>
 <div>
 <div class="brand-mark">Fernweh</div>
@@ -720,6 +720,60 @@ if (!stillOpen) document.body.style.overflow = '';
 </div>
 </div>
 </div>
+<script>
+/* 인스타그램 퍼널 자동 반영: HQ 서버의 읽기 전용 JSON(조회·프로필 방문·링크 누름, 최근 30일)을 읽어 숫자를 바꿉니다.
+   읽기에 실패하거나 값이 null이면 위에 적힌 마지막 숫자를 그대로 둡니다. 예약 건수는 이 페이지 캘린더의 체크인으로 같은 기간을 직접 셉니다(대표님 지인 제외). */
+(function () {
+var HQ_URL = 'https://hq.plandersdesign.com/pub/fernweh-instagram.json';
+var funnel = document.querySelector('.funnel');
+if (!funnel || typeof fetch !== 'function') return;
+var card = funnel.closest('.rate-card');
+var tag = card.querySelector('.rate-title .tag');
+var figs = funnel.querySelectorAll('.funnel-step .fig');
+function isNum(v) { return typeof v === 'number' && isFinite(v) && v >= 0; }
+function man(n) {
+if (n >= 10000) { var m = Math.round(n / 1000) / 10; return String(m).replace(/\.0$/, '') + '만'; }
+return n.toLocaleString('ko-KR');
+}
+function ymd(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[1] + '-' + m[2] + '-' + m[3] : null; }
+function md(s) { return parseInt(s.slice(5, 7), 10) + '월 ' + parseInt(s.slice(8, 10), 10) + '일'; }
+function countBookings(a, b) {
+var n = 0;
+Array.prototype.forEach.call(document.querySelectorAll('.month-block'), function (mb) {
+var ym = mb.getAttribute('data-ym');
+if (!ym) return;
+Array.prototype.forEach.call(mb.querySelectorAll('.day-cell'), function (cell) {
+var dn = cell.querySelector('.day-num');
+if (!dn) return;
+var d = ym + '-' + ('0' + parseInt(dn.textContent, 10)).slice(-2);
+if (d < a || d > b) return;
+Array.prototype.forEach.call(cell.querySelectorAll('details.chip.a-in, details.chip.b-in'), function (chip) {
+var nm = chip.querySelector('.cline2');
+if (nm && /^\s*대표님 지인/.test(nm.textContent)) return;
+n++;
+});
+});
+});
+return n;
+}
+var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+var timer = ctl ? setTimeout(function () { ctl.abort(); }, 8000) : null;
+fetch(HQ_URL, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+.then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+.then(function (j) {
+if (timer) clearTimeout(timer);
+if (isNum(j.views)) figs[0].textContent = man(j.views);
+if (isNum(j.profileVisits)) figs[1].textContent = j.profileVisits.toLocaleString('ko-KR');
+if (isNum(j.linkTaps)) figs[2].textContent = j.linkTaps.toLocaleString('ko-KR');
+var a = ymd(j.periodStart), b = ymd(j.periodEnd);
+if (a && b && isNum(j.views) && isNum(j.profileVisits) && isNum(j.linkTaps)) {
+figs[3].textContent = countBookings(a, b) + '건';
+if (tag) tag.textContent = md(a) + '~' + md(b) + ' · @fernweh_official_';
+}
+})
+.catch(function () { if (timer) clearTimeout(timer); });
+})();
+</script>
 <div class="rate-card">
 <div class="rate-title">요금 및 매출 현황</div>
 <div class="rate-grid">
