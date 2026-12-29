@@ -481,13 +481,22 @@ color: var(--ink-faint); font-size: 13px; font-weight: 400;
 cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;
 }
 .new-banner .nb-confirm:hover { background: var(--warm-gray); color: var(--ink); }
+/* 부킹닷컴: 요금표 구분선과 달력 표시. 부킹닷컴 예약은 칩 class에 bk를 추가합니다 (예: class="chip a-in bk") */
+.rate-room .chan { font-weight: 700; font-size: 11.5px; color: var(--ink-faint); margin-top: 2px; }
+.rate-room .chan em { font-style: normal; font-weight: 500; font-size: 0.9em; line-height: 1.4; color: var(--ink-faint); word-break: keep-all; }
+.rate-room .chan.bk { color: #8B2350; margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--border); }
+.chip.bk:not([open]) { position: relative; }
+.chip.bk:not([open])::after { content: "★"; position: absolute; top: 2px; right: 5px; font-size: 11px; line-height: 1; color: currentColor; pointer-events: none; }
+.chip.bk .chip-detail .cname::before { content: "부킹닷컴"; display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 999px; background: #8B2350; color: #fff; font-size: 10px; font-weight: 700; vertical-align: 1px; }
+@media (max-width: 640px) { .chip.bk:not([open])::after { top: 1.5px; right: 2.5px; font-size: 7px; } }
+@media (max-width: 480px) { .rate-room .chan { font-size: 8.5px; margin-top: 0; } .rate-room .chan.bk { margin-top: 4px; padding-top: 4px; } }
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="masthead">
 <div class="meta-block">
-마지막 업데이트 <strong>2026.12.28 (월) 오후 5:10</strong>
+마지막 업데이트 <strong>2026.12.29 (화) 오후 3:54</strong>
 </div>
 <div>
 <div class="brand-mark">Fernweh</div>
@@ -750,6 +759,7 @@ if (d < a || d > b) return;
 Array.prototype.forEach.call(cell.querySelectorAll('details.chip.a-in, details.chip.b-in'), function (chip) {
 var nm = chip.querySelector('.cline2');
 if (nm && /^\s*대표님 지인/.test(nm.textContent)) return;
+if (chip.classList.contains('bk')) return; // 부킹닷컴 예약은 인스타그램 유입이 아니므로 제외
 n++;
 });
 });
@@ -779,13 +789,21 @@ if (tag) tag.textContent = md(a) + '~' + md(b) + ' · @fernweh_official_';
 <div class="rate-grid">
 <div class="rate-room a">
 <div class="name">Suite A</div>
+<div class="chan">네이버</div>
 <div class="line"><span>평일</span><span>280,000원</span></div>
 <div class="line"><span>주말·공휴일</span><span>450,000원</span></div>
+<div class="chan bk">부킹닷컴 <em>(소비자 결제 금액_수수료 약 17%를 빼면 네이버 요금과 비슷합니다.)</em></div>
+<div class="line"><span>평일</span><span>340,000원</span></div>
+<div class="line"><span>주말·공휴일</span><span>550,000원</span></div>
 </div>
 <div class="rate-room b">
 <div class="name">Suite B</div>
+<div class="chan">네이버</div>
 <div class="line"><span>평일</span><span>380,000원</span></div>
 <div class="line"><span>주말·공휴일</span><span>550,000원</span></div>
+<div class="chan bk">부킹닷컴 <em>(소비자 결제 금액_수수료 약 17%를 빼면 네이버 요금과 비슷합니다.)</em></div>
+<div class="line"><span>평일</span><span>460,000원</span></div>
+<div class="line"><span>주말·공휴일</span><span>670,000원</span></div>
 </div>
 <div class="rate-room opts">
 <div class="name">옵션</div>
@@ -813,6 +831,7 @@ if (tag) tag.textContent = md(a) + '~' + md(b) + ' · @fernweh_official_';
 <script>
 (function () {
 // 월별 확정 매출(원). 갱신할 때마다 이 표를 최신 데이터로 업데이트합니다.
+// 부킹닷컴 예약은 수수료(16.69%)를 뺀 금액으로 더합니다.
 var monthlyRevenue = { 2026: { 1: 2070000, 2: 2100000, 3: 2830000, 4: 7470000, 5: 9740000, 6: 1960000, 7: 6460000, 8: 6390000, 9: 2070000, 10: 8440000, 11: 5630000, 12: 5050000 }, 2027: { 1: 550000 } };
 var now = new Date();
 var y = now.getFullYear();
