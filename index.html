@@ -210,6 +210,18 @@ font-size: 10px; color: var(--accent-text); opacity: 0.6; white-space: nowrap;
 .revenue-history { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
 .revenue-history .hist-label { font-size: 11px; font-weight: 700; color: var(--ink-faint); margin-bottom: 4px; }
 .revenue-history .line span:last-child { color: var(--ink); }
+/* 이번 달 채널별 예약 비율 (네이버·부킹닷컴·에어비앤비) */
+.channel-bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--warm-gray); margin: 8px 0 10px; }
+.channel-bar .seg { height: 100%; }
+.seg.naver, .dot.naver { background: var(--accent-text); }
+.seg.booking, .dot.booking { background: var(--brass); }
+.seg.airbnb, .dot.airbnb { background: var(--sat); }
+.ch-row { display: flex; align-items: center; gap: 7px; font-size: 13.5px; padding: 3px 0; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.ch-name { font-family: "Noto Sans KR", sans-serif; flex: 1; color: var(--ink-muted); }
+.ch-count { font-family: "IBM Plex Mono", monospace; color: var(--ink); font-weight: 600; }
+.ch-pct { font-family: "IBM Plex Mono", monospace; color: var(--ink-faint); width: 40px; text-align: right; }
+.ch-empty { font-size: 12.5px; color: var(--ink-faint); }
 .rate-room .name { font-weight: 700; font-size: 13.5px; margin-bottom: 6px; }
 .rate-room .line {
 font-size: 13.5px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
@@ -272,6 +284,9 @@ display: flex; flex-direction: column;
 }
 .past-months .month-block { margin-bottom: 26px; padding-bottom: 16px; }
 .past-months .month-heading .num { font-size: 19px; }
+.past-months .year-group { margin-bottom: 10px; }
+.past-months .year-group > .toggle-summary .num { font-size: 15px; }
+.past-months .year-group > .past-months { padding-left: 0; }
 .reservations-card > details.month-block:last-child { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
 .reservations-card > details.month-block:last-child:not([open]) { padding-bottom: 0; }
 .reservations-card > details.month-block.current-month-block { margin-bottom: 10px; border-bottom: none; padding-bottom: 0; }
@@ -670,15 +685,41 @@ details.chip[open] > .chip-detail .cactions.en { margin-top: 8px; }
 var now = new Date();
 var ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
 // 지난/다가오는 예약 그룹 자동 분류: 달이 바뀌어도 수동으로 옮길 필요가 없습니다.
+// 완전히 지난 연도(올해보다 이전 연도)는 "지난 예약 보기" 안에서 연도별로 한 번 더 묶어,
+// 해가 바뀌어도 목록이 계속 길어지지 않도록 합니다. 내용은 펼치면 그대로 다 볼 수 있습니다.
 var pastBox = document.querySelector('.reservations-card .past-summary > .past-months');
 var futureBox = document.querySelector('.reservations-card .future-summary > .past-months');
 if (pastBox && futureBox) {
+var curYear = String(now.getFullYear());
+var yearGroups = {};
 Array.prototype.slice.call(document.querySelectorAll('.reservations-card details.month-block[data-ym]'))
 .sort(function (a, b) { var x = a.getAttribute('data-ym'), y = b.getAttribute('data-ym'); return x < y ? -1 : (x > y ? 1 : 0); })
 .forEach(function (b) {
 var bym = b.getAttribute('data-ym');
-if (bym < ym) pastBox.appendChild(b);
-else if (bym > ym) futureBox.appendChild(b);
+if (bym < ym) {
+var byear = bym.slice(0, 4);
+if (byear < curYear) {
+var group = yearGroups[byear];
+if (!group) {
+group = document.createElement('details');
+group.className = 'month-block toggle-block year-group';
+var sum = document.createElement('summary');
+sum.className = 'month-heading toggle-summary';
+sum.innerHTML = '<span class="num">' + byear + '년 예약 보기</span>';
+group.appendChild(sum);
+var inner = document.createElement('div');
+inner.className = 'past-months';
+group.appendChild(inner);
+pastBox.appendChild(group);
+yearGroups[byear] = group;
+}
+group.querySelector('.past-months').appendChild(b);
+} else {
+pastBox.appendChild(b);
+}
+} else if (bym > ym) {
+futureBox.appendChild(b);
+}
 });
 }
 var current = document.querySelector('details.month-block[data-ym="' + ym + '"]');
@@ -851,6 +892,7 @@ if (tag) tag.textContent = md(a) + '~' + md(b) + ' · @fernweh_official_';
 <div class="revenue-note">월말까지 계속 집계돼요 · 점선 구간은 진행중</div>
 <div class="revenue-chart" id="revenue-chart"></div>
 <div class="revenue-history" id="revenue-history"></div>
+<div class="revenue-history channel-breakdown" id="channel-breakdown"></div>
 </div>
 </details>
 </div>
@@ -944,6 +986,40 @@ var historyRows = pastPoints.map(function (p) {
 return '<div class="line"><span>' + p.mm + '월</span><span>' + p.value.toLocaleString() + '원</span></div>';
 }).join('');
 historyEl.innerHTML = '<div class="hist-label">지난 5개월 매출</div>' + historyRows;
+}
+// 이번 달 채널별 예약 (네이버·부킹닷컴·에어비앤비) 건수·비율. 체크인 기준으로 셉니다.
+var chBox = document.getElementById('channel-breakdown');
+if (chBox) {
+var ym2 = y + '-' + ('0' + m).slice(-2);
+var mb2 = document.querySelector('.month-block[data-ym="' + ym2 + '"]');
+var counts = { naver: 0, booking: 0, airbnb: 0 };
+if (mb2) {
+Array.prototype.forEach.call(mb2.querySelectorAll('details.chip.a-in, details.chip.b-in'), function (chip) {
+if (chip.classList.contains('bk')) counts.booking++;
+else if (chip.classList.contains('ab')) counts.airbnb++;
+else counts.naver++;
+});
+}
+var rows = [
+{ key: 'naver', label: '네이버', n: counts.naver },
+{ key: 'booking', label: '부킹닷컴', n: counts.booking },
+{ key: 'airbnb', label: '에어비앤비', n: counts.airbnb }
+];
+var total = counts.naver + counts.booking + counts.airbnb;
+if (total > 0) {
+var barHtml = rows.filter(function (r) { return r.n > 0; }).map(function (r) {
+return '<span class="seg ' + r.key + '" style="width:' + Math.round(r.n / total * 100) + '%"></span>';
+}).join('');
+var legendHtml = rows.map(function (r) {
+var pct = Math.round(r.n / total * 100);
+return '<div class="ch-row"><span class="dot ' + r.key + '"></span><span class="ch-name">' + r.label + '</span><span class="ch-count">' + r.n + '건</span><span class="ch-pct">' + pct + '%</span></div>';
+}).join('');
+chBox.innerHTML = '<div class="hist-label">이번 달 채널별 예약 (' + total + '건)</div>' +
+'<div class="channel-bar">' + barHtml + '</div>' +
+'<div class="channel-legend">' + legendHtml + '</div>';
+} else {
+chBox.innerHTML = '<div class="hist-label">이번 달 채널별 예약</div><div class="ch-empty">이번 달 체크인 예약이 아직 없어요</div>';
+}
 }
 var revenueToggle = document.querySelector('details.rate-room.revenue');
 var viewBtn = revenueToggle ? revenueToggle.querySelector('.view-amount-btn') : null;
