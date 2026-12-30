@@ -485,7 +485,9 @@ cursor: pointer; display: flex; align-items: center; justify-content: center; pa
 .rate-room .chan { font-weight: 700; font-size: 11.5px; color: #8B2350; margin-top: 2px; }
 .rate-room .chan em { font-style: normal; font-weight: 500; font-size: 0.9em; line-height: 1.4; color: var(--ink-faint); word-break: keep-all; }
 .rate-room .chan.bk { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--border); }
-.rate-room .chan.bk em { display: block; font-size: 9px; letter-spacing: -0.02em; white-space: nowrap; margin-top: 1px; }
+.rate-room .chan.bk { white-space: nowrap; }
+.rate-room .chan.bk i { font-style: normal; font-size: 0.75em; margin-left: 1.5px; vertical-align: 0.08em; }
+.rate-room .chan.bk em { font-size: 9px; letter-spacing: -0.03em; }
 .chip.bk:not([open]) { position: relative; }
 .chip.bk:not([open])::after { content: "★"; position: absolute; top: 2px; right: 5px; font-size: 11px; line-height: 1; color: currentColor; pointer-events: none; }
 .chip.bk .chip-detail .cname::before { content: "부킹닷컴"; display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 999px; background: #8B2350; color: #fff; font-size: 10px; font-weight: 700; vertical-align: 1px; }
@@ -495,7 +497,9 @@ cursor: pointer; display: flex; align-items: center; justify-content: center; pa
 .chip.ab:not([open])::after { content: "♥"; position: absolute; top: 2px; right: 5px; font-size: 11px; line-height: 1; color: currentColor; pointer-events: none; }
 .chip.ab .chip-detail .cname::before { content: "에어비앤비"; display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 999px; background: #8B2350; color: #fff; font-size: 10px; font-weight: 700; vertical-align: 1px; }
 @media (max-width: 640px) { .chip.ab:not([open])::after { top: 1.5px; right: 2.5px; font-size: 7px; } }
-@media (max-width: 480px) { .rate-room .chan { font-size: 8.5px; margin-top: 0; } .rate-room .chan.bk { margin-top: 4px; padding-top: 4px; } .rate-room .chan.bk em { font-size: 7px; } }
+@media (max-width: 560px) { .rate-room .chan { font-size: 9.5px; } .rate-room .chan.bk em { font-size: 7.5px; } }
+@media (max-width: 480px) { .rate-room .chan { font-size: 8.5px; margin-top: 0; } .rate-room .chan.bk { margin-top: 4px; padding-top: 4px; } .rate-room .chan.bk { word-spacing: -0.08em; } .rate-room .chan.bk em { font-size: 6px; letter-spacing: -0.05em; } }
+@media (max-width: 380px) { .rate-room .chan { font-size: 7.6px; } .rate-room .chan.bk em { font-size: 5.5px; } }
 </style>
 </head>
 <body>
@@ -798,7 +802,7 @@ if (tag) tag.textContent = md(a) + '~' + md(b) + ' · @fernweh_official_';
 <div class="chan">네이버</div>
 <div class="line"><span>평일</span><span>280,000원</span></div>
 <div class="line"><span>주말·공휴일</span><span>450,000원</span></div>
-<div class="chan bk">부킹닷컴 ★ · 에어비앤비 ♥ <em>(수수료 16~17%)</em></div>
+<div class="chan bk">부킹닷컴<i>★</i> · 에어비앤비<i>♥</i> <em>(수수료 16~17%)</em></div>
 <div class="line"><span>평일</span><span>340,000원</span></div>
 <div class="line"><span>주말·공휴일</span><span>550,000원</span></div>
 </div>
@@ -807,7 +811,7 @@ if (tag) tag.textContent = md(a) + '~' + md(b) + ' · @fernweh_official_';
 <div class="chan">네이버</div>
 <div class="line"><span>평일</span><span>380,000원</span></div>
 <div class="line"><span>주말·공휴일</span><span>550,000원</span></div>
-<div class="chan bk">부킹닷컴 ★ · 에어비앤비 ♥ <em>(수수료 16~17%)</em></div>
+<div class="chan bk">부킹닷컴<i>★</i> · 에어비앤비<i>♥</i> <em>(수수료 16~17%)</em></div>
 <div class="line"><span>평일</span><span>460,000원</span></div>
 <div class="line"><span>주말·공휴일</span><span>670,000원</span></div>
 </div>
