@@ -492,6 +492,7 @@ cursor: pointer; display: flex; align-items: center; justify-content: center; pa
 .chip.bk:not([open])::after { content: "★"; position: absolute; top: 2px; right: 5px; font-size: 11px; line-height: 1; color: currentColor; pointer-events: none; }
 .chip.bk .chip-detail .cname::before { content: "부킹닷컴"; display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 999px; background: #8B2350; color: #fff; font-size: 10px; font-weight: 700; vertical-align: 1px; }
 @media (max-width: 640px) { .chip.bk:not([open])::after { top: 1.5px; right: 2.5px; font-size: 7px; } }
+details.chip[open] > .chip-detail .cactions.en { margin-top: 8px; }
 /* 에어비앤비 예약은 칩 class에 ab를 추가합니다 (예: class="chip a-in ab") */
 .chip.ab:not([open]) { position: relative; }
 .chip.ab:not([open])::after { content: "♥"; position: absolute; top: 2px; right: 5px; font-size: 11px; line-height: 1; color: currentColor; pointer-events: none; }
@@ -983,5 +984,56 @@ banner.remove();
 })();
 </script>
 </div>
+<script>
+/* 외국인 손님용 버튼: 부킹닷컴(bk)·에어비앤비(ab) 예약이나 해외 번호 예약의 체크인 칸에 '영문 메시지' 버튼을 자동으로 붙입니다.
+   객실·날짜·비밀번호는 기존 한국어 '메시지' 버튼의 문구에서 읽어오므로 한국어 문구만 고치면 됩니다. */
+(function () {
+  function fmt(iso) {
+    var p = iso.split('-');
+    return new Date(Date.UTC(+p[0], p[1] - 1, +p[2])).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  }
+  function english(name, ko) {
+    var room = (ko.match(/Suite ([AB])/) || [])[1];
+    var code = (ko.match(/비밀번호 : (\S+)/) || [])[1];
+    var url = (ko.match(/https:\/\/\S+guide\.html\S*/) || [])[0];
+    var ci = url && (url.match(/[?&]in=([\d-]+)/) || [])[1];
+    var co = url && (url.match(/[?&]out=([\d-]+)/) || [])[1];
+    if (!room || !code || !ci || !co) return null;
+    return ['[FERNWEH Check-in Guide]', '',
+      'Hello ' + name + ',', 'This is FERNWEH, your hanok stay in Gyeongju.', 'Thank you for booking with us.', '',
+      '📌 Room: Suite ' + room,
+      '📌 Check-in: ' + fmt(ci) + ', from 3 PM',
+      '📌 Check-out: ' + fmt(co) + ', by 11 AM',
+      '📌 Door code: ' + code, '',
+      '📍 Address (please search for this address)', '980-16, Poseok-ro, Gyeongju-si', '경북 경주시 포석로 980-16', '',
+      '✔️ Please check before you arrive', '· Wi-Fi password', '· How to find Suite ' + room + ' (map)', '· How to lock the door when you go out', '· How to use the lounge', '',
+      'You can find all of this on our official guide page.', 'No login or personal details needed.', '👇', url + '&lang=en', '',
+      'Any questions? Just reply to this message,', 'or contact us at +82-10-9721-0416.', '',
+      'See you soon,', 'FERNWEH'].join('\n');
+  }
+  document.querySelectorAll('details.chip').forEach(function (chip) {
+    var sms = chip.querySelector('.cactions a[href^="sms:"]'), tel = chip.querySelector('.ctel');
+    if (!sms || !tel) return;
+    var num = tel.textContent.trim();
+    var foreign = /^\+(?!82)/.test(num);
+    if (!foreign && !chip.classList.contains('bk') && !chip.classList.contains('ab')) return;
+    var ko;
+    try { ko = decodeURIComponent(sms.getAttribute('href').split('body=')[1] || ''); } catch (e) { return; }
+    var name = chip.querySelector('.cname').firstChild.textContent.trim();
+    var text = english(name, ko);
+    if (!text) return;
+    var row = document.createElement('div');
+    row.className = 'cactions en';
+    function btn(label, href) {
+      var a = document.createElement('a');
+      a.className = 'cbtn'; a.textContent = label;
+      a.href = href;
+      row.appendChild(a); return a;
+    }
+    btn('영문 메시지', 'sms:' + num.replace(/[^\d+]/g, '') + '&body=' + encodeURIComponent(text));
+    sms.parentNode.insertAdjacentElement('afterend', row);
+  });
+})();
+</script>
 </body>
 </html>
