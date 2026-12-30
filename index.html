@@ -481,11 +481,15 @@ color: var(--ink-faint); font-size: 13px; font-weight: 400;
 cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;
 }
 .new-banner .nb-confirm:hover { background: var(--warm-gray); color: var(--ink); }
-/* 달력 우측 상단: 이름·객실·날짜를 비운 입실 안내 문구 복사 버튼 */
+/* 달력 우측 상단: 글씨는 안내 페이지 열기, 아이콘은 문구 복사 + 문자 창 열기 */
 .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
 .cal-head #reservations-title { margin-bottom: 0; }
-.guide-copy { display: inline-flex; align-items: center; gap: 5px; flex: none; margin: 0; padding: 8px 0; border: 0; background: transparent; color: var(--ink-muted); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-.guide-copy:hover, .guide-copy.done { color: #8B2350; }
+.guide-actions { position: relative; display: flex; align-items: center; flex: none; color: var(--ink-muted); margin-right: -10px; }
+.guide-link { padding: 10px 2px 10px 10px; color: inherit; font-size: 12.5px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.guide-copy { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.guide-link:hover, .guide-copy:hover, .guide-copy.done { color: #8B2350; }
+.guide-toast { position: absolute; right: 10px; top: 100%; margin-top: -4px; padding: 4px 10px; border-radius: 999px; background: #8B2350; color: #fff; font-size: 11px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 5; }
+.guide-toast.on { opacity: 1; }
 /* 부킹닷컴: 요금표 구분선과 달력 표시. 부킹닷컴 예약은 칩 class에 bk를 추가합니다 (예: class="chip a-in bk") */
 .rate-room .chan { font-weight: 700; font-size: 11.5px; color: #8B2350; margin-top: 2px; }
 .rate-room .chan em { font-style: normal; font-weight: 500; font-size: 0.9em; line-height: 1.4; color: var(--ink-faint); word-break: keep-all; }
@@ -523,7 +527,11 @@ details.chip[open] > .chip-detail .cactions.en { margin-top: 8px; }
 <div class="rate-card reservations-card">
 <div class="cal-head">
 <div class="rate-title" id="reservations-title">예약 현황</div>
-<button type="button" class="guide-copy" id="guide-copy" aria-live="polite"><span>입실 안내 문구</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+<div class="guide-actions">
+<a class="guide-link" href="https://aprilyouleehan.github.io/fernweh-board/guide.html" target="_blank" rel="noopener">입실 안내</a>
+<button type="button" class="guide-copy" id="guide-copy" aria-label="입실 안내 문구 복사하고 문자 열기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+<span class="guide-toast" id="guide-toast" role="status"></span>
+</div>
 </div>
 <div class="toggle-row">
 <details class="month-block toggle-block past-summary">
@@ -1048,7 +1056,7 @@ banner.remove();
 (function () {
   var btn = document.getElementById('guide-copy');
   if (!btn) return;
-  var label = btn.querySelector('span'), base = label.textContent, timer;
+  var toast = document.getElementById('guide-toast'), timer;
   function doorCode() {
     var all = document.querySelectorAll('.cactions a[href^="sms:"]');
     for (var i = all.length - 1; i >= 0; i--) {
@@ -1060,15 +1068,14 @@ banner.remove();
     return '';
   }
   function text() {
-    return ['[FERNWEH 페른베 입실 안내]', '', '안녕하세요, OOO님.', '경주 한옥 스테이 FERNWEH 페른베입니다.', '예약해 주셔서 감사합니다.', '',
-      '📌 객실 : Suite (A / B)', '📌 체크인 __월 __일 오후 3시 / 체크아웃 __월 __일 오전 11시', '📌 객실 비밀번호 : ' + doorCode(), '',
-      '✔️ 도착 전 꼭 확인해 주세요', '· 와이파이 비밀번호', '· 객실까지 가는 길 (약도)', '· 외출 시 문 잠그는 법', '· 라운지 이용 방법', '',
-      '모두 아래 페른베 공식 안내 페이지에 담아 두었습니다.', '로그인이나 개인정보 입력 없이 바로 열립니다.', '👇', 'https://aprilyouleehan.github.io/fernweh-board/guide.html', '',
-      '문의 0507-1446-1211', '감사합니다.', 'FERNWEH 드림'].join('\n');
+    return ['[FERNWEH 페른베 입실 안내]', '', '안녕하세요, 경주 한옥 스테이 페른베입니다.', '',
+      '📌 객실 : Suite (A / B)', '📌 체크인 오후 3시 / 체크아웃 오전 11시', '📌 객실 비밀번호 : ' + doorCode(), '',
+      '오시는 길, 와이파이, 이용 방법은 아래 안내 페이지에 모두 있습니다.', '👇', 'https://aprilyouleehan.github.io/fernweh-board/guide.html', '',
+      '문의 0507-1446-1211'].join('\n');
   }
   function show(ok) {
-    label.textContent = ok ? '복사했어요' : '복사 실패'; btn.classList.toggle('done', ok);
-    clearTimeout(timer); timer = setTimeout(function () { label.textContent = base; btn.classList.remove('done'); }, 1800);
+    toast.textContent = ok ? '복사했어요' : '복사하지 못했어요'; toast.classList.add('on'); btn.classList.toggle('done', ok);
+    clearTimeout(timer); timer = setTimeout(function () { toast.classList.remove('on'); btn.classList.remove('done'); }, 1800);
   }
   function fallback(t) {
     var ta = document.createElement('textarea');
@@ -1079,8 +1086,11 @@ banner.remove();
   }
   btn.addEventListener('click', function () {
     var t = text();
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(function () { show(true); }, function () { show(fallback(t)); });
-    else show(fallback(t));
+    if (fallback(t)) show(true);
+    else if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { show(true); }, function () { show(false); });
+    else show(false);
+    // 휴대폰에서는 받는 사람만 비운 문자 창을 바로 열기 (PC는 복사만)
+    if (window.matchMedia('(pointer: coarse)').matches) location.href = 'sms:?&body=' + encodeURIComponent(t);
   });
 })();
 </script>
